@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Brainer · Think Beyond Memory</title>
+  <meta name="description" content="A free, open-source guide to building your Brainer with any tool. Obsidian, Notion, Logseq, and more." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0a0b;
+      --bg2: #0f0f11;
+      --surface: #161618;
+      --surface2: #1e1e21;
+      --border: rgba(255,255,255,0.07);
+      --accent: #4f8cf7;
+      --accent-dim: #3b6fd4;
+      --accent-pale: rgba(79,140,247,0.08);
+      --text: #f0f0f2;
+      --text-dim: #a0a0a8;
+      --text-mute: #60606a;
+      --gold: #5b9cf5;
+      --gold-dim: #3b6fd4;
+      --gold-pale: rgba(91,156,245,0.09);
+      --teal: #2dd4bf;
+      --r: 8px;
+      --r-lg: 14px;
+      --max: 1200px;
+      --serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --mono: 'Fira Code', 'SF Mono', 'Cascadia Code', monospace;
+    }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+      cursor: default;
+      font-weight: 350;
+    }
+    ::selection { background: var(--gold); color: #000; }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    ul { list-style: none; }
+    button { font-family: var(--sans); cursor: pointer; border: none; background: none; color: inherit; }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 3px; }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 999;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      opacity: 0.3;
+    }
+
+    #nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 0 2rem;
+      height: 68px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid transparent;
+      transition: background 0.4s, border-color 0.4s, backdrop-filter 0.4s;
+    }
+    #nav.scrolled {
+      background: rgba(10,10,11,0.8);
+      backdrop-filter: blur(20px) saturate(1.6);
+      border-color: var(--border);
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: var(--serif); font-size: 1.3rem; font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--gold);
+    }
+    .nav-logo svg { flex-shrink: 0; }
+    .nav-links { display: flex; align-items: center; gap: 0.2rem; }
+    .nav-links a {
+      padding: 7px 15px;
+      font-size: 0.78rem; font-weight: 500; letter-spacing: 0.07em;
+      text-transform: uppercase; color: var(--text-dim);
+      border-radius: var(--r);
+      transition: color 0.2s, background 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); background: var(--gold-pale); }
+    .nav-cta {
+      padding: 8px 20px !important;
+      color: var(--gold) !important;
+      border: 1px solid var(--border) !important;
+      transition: background 0.2s, border-color 0.2s !important;
+    }
+    .nav-cta:hover { background: var(--gold-pale) !important; border-color: var(--gold-dim) !important; }
+
+    .ham { display: none; flex-direction: column; gap: 5px; padding: 4px; }
+    .ham span { display: block; width: 22px; height: 2px; background: var(--text-dim); border-radius: 2px; transition: 0.3s; }
+    .mobile-menu {
+      display: none; position: fixed; inset: 68px 0 0 0; z-index: 99;
+      background: rgba(10,10,11,0.96); backdrop-filter: blur(22px);
+      flex-direction: column; align-items: center; justify-content: center; gap: 2rem;
+      padding: 2rem;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-size: 1.6rem; font-family: var(--serif); color: var(--text-dim);
+      transition: color 0.2s;
+    }
+    .mobile-menu a:hover { color: var(--gold); }
+
+    #hero {
+      min-height: 100vh;
+      display: grid; place-items: center;
+      padding: 8rem 2rem 6rem;
+      position: relative; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background:
+         radial-gradient(ellipse 80% 60% at 50% 0%, rgba(91,156,245,0.09) 0%, transparent 70%),
+         radial-gradient(ellipse 40% 40% at 85% 80%, rgba(45,212,191,0.05) 0%, transparent 60%);
+    }
+    .hero-grid {
+      position: absolute; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+    .hero-inner { position: relative; z-index: 1; max-width: 860px; text-align: center; }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 16px;
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      font-size: 0.72rem; font-weight: 500; letter-spacing: 0.13em;
+      text-transform: uppercase; color: var(--gold);
+      background: var(--gold-pale);
+      margin-bottom: 2.8rem;
+      opacity: 0; transform: translateY(16px);
+      animation: fadeUp 0.6s ease 0.2s forwards;
+    }
+    @keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:0.3 } }
+    .hero-title {
+      font-family: var(--serif);
+      font-size: clamp(3.2rem, 8.5vw, 6.8rem);
+      font-weight: 300; line-height: 1.04;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 1.6rem;
+      opacity: 0; transform: translateY(24px);
+      animation: fadeUp 0.7s ease 0.35s forwards;
+    }
+    .hero-title em { font-style: italic; color: var(--gold); }
+    .hero-sub {
+      font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+      color: var(--text-dim); line-height: 1.7;
+      max-width: 600px; margin: 0 auto 3.2rem;
+      opacity: 0; transform: translateY(24px);
+      animation: fadeUp 0.7s ease 0.5s forwards;
+    }
+    .hero-actions {
+      display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center;
+      opacity: 0; transform: translateY(24px);
+      animation: fadeUp 0.7s ease 0.65s forwards;
+    }
+    .btn-primary {
+      padding: 15px 34px;
+      background: var(--gold);
+      color: #000; font-weight: 600; font-size: 0.85rem;
+      letter-spacing: 0.07em; text-transform: uppercase;
+      border-radius: var(--r);
+      transition: box-shadow 0.25s, transform 0.25s, background 0.25s;
+    }
+    .btn-primary:hover { box-shadow: 0 10px 35px rgba(91,156,245,0.4); transform: translateY(-2px); background: #6aa8ff; }
+    .btn-ghost {
+      padding: 14px 34px;
+      border: 1px solid var(--border);
+      color: var(--text-dim); font-weight: 500; font-size: 0.85rem;
+      letter-spacing: 0.07em; text-transform: uppercase;
+      border-radius: var(--r);
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .btn-ghost:hover { background: var(--gold-pale); color: var(--text); border-color: var(--gold-dim); }
+    .hero-tools { margin-top: 5.5rem; opacity: 0; animation: fadeUp 0.7s ease 0.85s forwards; }
+    .hero-tools p {
+      font-size: 0.72rem; letter-spacing: 0.13em; text-transform: uppercase;
+      color: var(--text-mute); margin-bottom: 1.6rem;
+    }
+    .tool-logos { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem; }
+    .tool-chip {
+      padding: 7px 16px;
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      font-size: 0.8rem; color: var(--text-dim);
+      background: var(--surface);
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+    .tool-chip:hover { border-color: var(--gold-dim); color: var(--text); background: var(--surface2); }
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+    section { padding: 7rem 2rem; }
+    .container { max-width: var(--max); margin: 0 auto; }
+    .section-label {
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 1.2rem;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .section-label::after {
+      content: ''; flex: 1; max-width: 48px; height: 1px;
+      background: var(--gold-dim); opacity: 0.5;
+    }
+    .section-title {
+      font-family: var(--serif);
+      font-size: clamp(2.2rem, 5.5vw, 3.8rem);
+      font-weight: 300; line-height: 1.1;
+      letter-spacing: -0.01em;
+      margin-bottom: 1.2rem;
+    }
+    .section-title em { font-style: italic; color: var(--gold); }
+    .section-desc {
+      font-size: 1.05rem; color: var(--text-dim); max-width: 560px; line-height: 1.8;
+    }
+
+    #what { border-top: 1px solid var(--border); }
+    .what-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; margin-top: 4.5rem; }
+    .what-visual { position: relative; }
+    .brain-diagram { width: 100%; aspect-ratio: 1; max-width: 420px; position: relative; margin: 0 auto; }
+    .bd-ring { position: absolute; border-radius: 50%; border: 1px solid var(--border); animation: spin 22s linear infinite; }
+    .bd-ring:nth-child(1) { inset: 0; animation-direction: normal; }
+    .bd-ring:nth-child(2) { inset: 14%; animation-direction: reverse; animation-duration: 16s; }
+    .bd-ring:nth-child(3) { inset: 28%; animation-direction: normal; animation-duration: 11s; border-color: rgba(91,156,245,0.25); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .bd-center {
+      position: absolute; inset: 38%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: grid; place-items: center;
+    }
+    .bd-node {
+      position: absolute; width: 46px; height: 46px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px;
+      display: grid; place-items: center;
+      font-size: 1.2rem; color: var(--text-dim);
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .bd-node:hover { border-color: var(--gold-dim); color: var(--text); }
+    .bd-node:nth-of-type(1) { top: 4%; left: 50%; transform: translateX(-50%); }
+    .bd-node:nth-of-type(2) { top: 50%; right: 4%; transform: translateY(-50%); }
+    .bd-node:nth-of-type(3) { bottom: 4%; left: 50%; transform: translateX(-50%); }
+    .bd-node:nth-of-type(4) { top: 50%; left: 4%; transform: translateY(-50%); }
+    .bd-node:nth-of-type(5) { top: 18%; right: 18%; }
+    .bd-node:nth-of-type(6) { bottom: 18%; right: 18%; }
+    .bd-node:nth-of-type(7) { bottom: 18%; left: 18%; }
+    .bd-node:nth-of-type(8) { top: 18%; left: 18%; }
+    .what-list { margin-top: 2.8rem; display: flex; flex-direction: column; gap: 1.5rem; }
+    .what-item {
+      display: flex; gap: 1.4rem; align-items: flex-start;
+      padding: 1.4rem 1.6rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      transition: border-color 0.25s, background 0.25s;
+    }
+    .what-item:hover { border-color: var(--gold-dim); background: var(--surface2); }
+    .what-text h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.4rem; }
+    .what-text p { font-size: 0.88rem; color: var(--text-dim); line-height: 1.65; }
+
+    #methods {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .methods-header { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-bottom: 4.5rem; align-items: end; }
+    .methods-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    .method-card {
+      padding: 2.2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      position: relative; overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+      cursor: pointer;
+    }
+    .method-card::before {
+      content: attr(data-num);
+      position: absolute; top: 1.6rem; right: 1.8rem;
+      font-family: var(--serif); font-size: 5.5rem; font-weight: 300;
+      color: var(--text-mute); line-height: 1; opacity: 0.15;
+      pointer-events: none;
+    }
+    .method-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      border-color: var(--gold-dim);
+    }
+    .method-tag {
+      display: inline-block; margin-bottom: 1.2rem;
+      padding: 4px 12px; border-radius: 100px;
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+      background: var(--gold-pale); color: var(--gold);
+      border: 1px solid rgba(91,156,245,0.2);
+    }
+    .method-card h3 { font-family: var(--serif); font-size: 1.6rem; font-weight: 400; margin-bottom: 0.8rem; }
+    .method-card p { font-size: 0.88rem; color: var(--text-dim); line-height: 1.7; }
+    .method-steps { margin-top: 1.6rem; display: flex; flex-direction: column; gap: 0.55rem; }
+    .method-step {
+      display: flex; align-items: center; gap: 0.8rem;
+      font-size: 0.82rem; color: var(--text-dim);
+    }
+    .method-step::before {
+      content: ''; width: 6px; height: 6px; background: var(--gold-dim);
+      border-radius: 50%; flex-shrink: 0;
+    }
+
+    #tools { border-top: 1px solid var(--border); }
+    .tools-intro { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-bottom: 4.5rem; align-items: end; }
+    .tools-filter { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 2.8rem; }
+    .filter-btn {
+      padding: 7px 18px;
+      border: 1px solid var(--border); border-radius: 100px;
+      font-size: 0.76rem; font-weight: 500; color: var(--text-dim);
+      background: transparent;
+      transition: all 0.2s; cursor: pointer;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--gold-pale); color: var(--gold); border-color: var(--gold-dim);
+    }
+    .tools-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; }
+    .tool-card {
+      padding: 1.6rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .tool-card:hover { transform: translateY(-4px); border-color: var(--gold-dim); }
+    .tool-card.hidden { display: none; }
+    .tool-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.4rem; }
+    .tool-card .tool-type {
+      font-size: 0.72rem; color: var(--gold); letter-spacing: 0.09em;
+      text-transform: uppercase; margin-bottom: 0.6rem; font-weight: 500;
+    }
+    .tool-card p { font-size: 0.84rem; color: var(--text-dim); line-height: 1.6; }
+    .tool-features { margin-top: 1.2rem; display: flex; flex-direction: column; gap: 0.35rem; }
+    .tool-feature { font-size: 0.76rem; color: var(--text-dim); display: flex; gap: 0.5rem; align-items: center; }
+
+    #docs {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .docs-layout { display: grid; grid-template-columns: 280px 1fr; gap: 4.5rem; margin-top: 4.5rem; }
+    .docs-sidebar { position: sticky; top: 92px; align-self: start; }
+    .docs-nav-group { margin-bottom: 2.2rem; }
+    .docs-nav-group h4 {
+      font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--text-mute); font-weight: 600; margin-bottom: 0.9rem;
+      padding-left: 0.8rem;
+    }
+    .docs-nav-group a {
+      display: block; padding: 7px 14px;
+      font-size: 0.84rem; color: var(--text-dim);
+      border-radius: var(--r);
+      border-left: 2px solid transparent;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+    .docs-nav-group a:hover, .docs-nav-group a.active {
+      color: var(--gold); border-left-color: var(--gold);
+      background: var(--gold-pale);
+    }
+    .docs-content { min-height: 600px; }
+    .doc-panel { display: none; }
+    .doc-panel.active { display: block; }
+    .doc-panel h2 {
+      font-family: var(--serif); font-size: 2.4rem; font-weight: 300;
+      margin-bottom: 1.2rem;
+    }
+    .doc-panel h3 {
+      font-family: var(--serif); font-size: 1.5rem; font-weight: 400;
+      margin: 2.8rem 0 0.8rem; color: var(--text);
+    }
+    .doc-panel p { font-size: 0.92rem; color: var(--text-dim); line-height: 1.85; margin-bottom: 1.2rem; }
+    .doc-panel ul { margin: 0.8rem 0 1.2rem 1.2rem; }
+    .doc-panel ul li {
+      font-size: 0.9rem; color: var(--text-dim); line-height: 1.75;
+      padding-left: 0.6rem; border-left: 2px solid var(--border);
+      margin-bottom: 0.55rem; padding: 0.4rem 0.8rem;
+    }
+    .doc-callout {
+      margin: 1.8rem 0;
+      padding: 1.4rem 1.6rem;
+      background: var(--gold-pale);
+      border: 1px solid rgba(91,156,245,0.2);
+      border-left: 3px solid var(--gold);
+      border-radius: 0 var(--r) var(--r) 0;
+      font-size: 0.88rem; color: var(--text-dim); line-height: 1.75;
+    }
+    .doc-code {
+      margin: 1.8rem 0;
+      padding: 1.4rem 1.6rem;
+      background: #0b0b0e;
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      font-family: var(--mono); font-size: 0.82rem;
+      color: #c4c8d0; line-height: 1.8;
+      overflow-x: auto;
+    }
+    .doc-code .c-gold { color: var(--gold); }
+    .doc-code .c-teal { color: var(--teal); }
+    .doc-code .c-dim { color: var(--text-mute); }
+
+    #templates { border-top: 1px solid var(--border); }
+    .templates-intro { margin-bottom: 4.5rem; }
+    .templates-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem; }
+    .template-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg); overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    }
+    .template-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--gold-dim);
+      box-shadow: 0 22px 60px rgba(0,0,0,0.5);
+    }
+    .template-preview {
+      height: 170px;
+      background: var(--surface2);
+      display: grid; place-items: center;
+      border-bottom: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .template-preview-inner {
+      width: 82%; padding: 1.2rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      font-family: var(--mono); font-size: 0.62rem;
+      color: var(--text-mute); line-height: 1.9;
+    }
+    .template-preview-inner .tph { color: var(--gold); }
+    .template-preview-inner .tpt { color: var(--teal); }
+    .template-body { padding: 1.6rem; }
+    .template-body h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .template-body p { font-size: 0.84rem; color: var(--text-dim); line-height: 1.6; margin-bottom: 1.4rem; }
+    .template-download {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 18px;
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.07em;
+      text-transform: uppercase; color: var(--gold);
+      border: 1px solid rgba(91,156,245,0.3);
+      border-radius: var(--r);
+      background: var(--gold-pale);
+      transition: background 0.2s, border-color 0.2s;
+      cursor: pointer;
+    }
+    .template-download:hover { background: rgba(91,156,245,0.15); border-color: var(--gold-dim); }
+
+    #principles {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .principles-list {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+      margin-top: 4.5rem;
+      border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden;
+    }
+    .principle {
+      padding: 2.8rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: background 0.25s;
+    }
+    .principle:hover { background: var(--surface2); }
+    .principle-num {
+      font-family: var(--serif); font-size: 3.2rem; font-weight: 300;
+      color: var(--text-mute); line-height: 1; margin-bottom: 1.2rem; opacity: 0.4;
+    }
+    .principle h3 { font-family: var(--serif); font-size: 1.45rem; font-weight: 400; margin-bottom: 0.8rem; }
+    .principle p { font-size: 0.88rem; color: var(--text-dim); line-height: 1.75; }
+
+    #faq { border-top: 1px solid var(--border); }
+    .faq-layout { display: grid; grid-template-columns: 1fr 2fr; gap: 5.5rem; margin-top: 4.5rem; }
+    .faq-list { display: flex; flex-direction: column; gap: 0; }
+    .faq-item { border-bottom: 1px solid var(--border); }
+    .faq-q {
+      width: 100%; text-align: left;
+      padding: 1.4rem 0;
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+      font-size: 1rem; font-weight: 500; color: var(--text);
+      background: none; border: none; cursor: pointer;
+      transition: color 0.2s;
+    }
+    .faq-q:hover { color: var(--gold); }
+    .faq-icon {
+      width: 26px; height: 26px; flex-shrink: 0;
+      border: 1px solid var(--border); border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 1rem; color: var(--text-dim);
+      transition: transform 0.3s, border-color 0.2s, color 0.2s;
+    }
+    .faq-item.open .faq-icon { transform: rotate(45deg); border-color: var(--gold-dim); color: var(--gold); }
+    .faq-a {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.45s ease, padding 0.3s;
+    }
+    .faq-a-inner {
+      padding: 0 0 1.4rem;
+      font-size: 0.9rem; color: var(--text-dim); line-height: 1.8;
+    }
+    .faq-item.open .faq-a { max-height: 350px; }
+
+    #cta {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      text-align: center; padding: 8.5rem 2rem;
+      position: relative; overflow: hidden;
+    }
+    #cta::before {
+      content: '';
+      position: absolute; inset: 0; z-index: 0;
+      background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(91,156,245,0.07) 0%, transparent 70%);
+    }
+    .cta-inner { position: relative; z-index: 1; max-width: 660px; margin: 0 auto; }
+    .cta-inner h2 {
+      font-family: var(--serif); font-size: clamp(2.2rem, 5.5vw, 3.8rem);
+      font-weight: 300; line-height: 1.15; margin-bottom: 1.4rem;
+    }
+    .cta-inner p { font-size: 1.05rem; color: var(--text-dim); margin-bottom: 2.8rem; line-height: 1.75; }
+    .cta-actions { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; }
+
+    footer {
+      padding: 4.5rem 2rem 3.5rem;
+      border-top: 1px solid var(--border);
+    }
+    .footer-inner {
+      max-width: var(--max); margin: 0 auto;
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3.5rem;
+    }
+    .footer-brand h3 {
+      font-family: var(--serif); font-size: 1.7rem; color: var(--gold);
+      margin-bottom: 0.8rem;
+    }
+    .footer-brand p { font-size: 0.86rem; color: var(--text-mute); line-height: 1.75; max-width: 280px; }
+    .footer-brand .oss {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 1.4rem;
+      padding: 6px 14px; border-radius: 100px;
+      font-size: 0.74rem; letter-spacing: 0.09em; text-transform: uppercase;
+      border: 1px solid var(--border); color: var(--text-mute);
+    }
+    .footer-col h4 {
+      font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--text-mute); font-weight: 600; margin-bottom: 1.2rem;
+    }
+    .footer-col a {
+      display: block; font-size: 0.86rem; color: var(--text-dim);
+      margin-bottom: 0.7rem; transition: color 0.2s;
+    }
+    .footer-col a:hover { color: var(--gold); }
+    .footer-bottom {
+      max-width: var(--max); margin: 3.5rem auto 0;
+      padding-top: 1.8rem; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.78rem; color: var(--text-mute);
+    }
+    .footer-bottom a { color: var(--text-mute); transition: color 0.2s; }
+    .footer-bottom a:hover { color: var(--gold); }
+
+    .reveal {
+      opacity: 0; transform: translateY(28px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    @media (max-width: 1024px) {
+      .tools-grid { grid-template-columns: repeat(3, 1fr); }
+      .methods-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .ham { display: flex; }
+      .what-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .what-visual { display: none; }
+      .methods-header { grid-template-columns: 1fr; }
+      .methods-grid { grid-template-columns: 1fr; }
+      .tools-intro { grid-template-columns: 1fr; }
+      .tools-grid { grid-template-columns: repeat(2, 1fr); }
+      .docs-layout { grid-template-columns: 1fr; }
+      .docs-sidebar { position: static; }
+      .templates-grid { grid-template-columns: 1fr; }
+      .principles-list { grid-template-columns: 1fr; }
+      .faq-layout { grid-template-columns: 1fr; gap: 2rem; }
+      .footer-inner { grid-template-columns: 1fr 1fr; }
+      .footer-bottom { flex-direction: column; gap: 0.8rem; text-align: center; }
+    }
+    @media (max-width: 480px) {
+      .tools-grid { grid-template-columns: 1fr; }
+      .footer-inner { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav id="nav">
+      Brainer
+    <ul class="nav-links">
+      <li><a href="#what">Concept</a></li>
+      <li><a href="#methods">Methods</a></li>
+      <li><a href="#tools">Tools</a></li>
+      <li><a href="#docs">Docs</a></li>
+      <li><a href="#templates">Templates</a></li>
+      <li><a href="https://github.com/44tl/Brainer" target="_blank" class="nav-cta">GitHub</a></li>
+    </ul>
+    <button class="ham" id="hamBtn" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#what" onclick="closeMenu()">Concept</a>
+    <a href="#methods" onclick="closeMenu()">Methods</a>
+    <a href="#tools" onclick="closeMenu()">Tools</a>
+    <a href="#docs" onclick="closeMenu()">Docs</a>
+    <a href="#templates" onclick="closeMenu()">Templates</a>
+    <a href="#faq" onclick="closeMenu()">FAQ</a>
+  </div>
+
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-inner">
+      <div class="hero-eyebrow">Free &amp; Open Source · No API Required</div>
+      <h1 class="hero-title">Build Your<br><em>Brainer</em></h1>
+      <p class="hero-sub">
+        A complete, free guide to externalising your thinking. Capture ideas, connect knowledge, and never lose a thought again. Works with any tool you already use.
+      </p>
+      <div class="hero-actions">
+        <a href="#docs" class="btn-primary">Start Here</a>
+        <a href="#methods" class="btn-ghost">Explore Methods</a>
+      </div>
+      <div class="hero-tools">
+        <p>Compatible with every tool you love</p>
+        <div class="tool-logos">
+          <span class="tool-chip">Obsidian</span>
+          <span class="tool-chip">Notion</span>
+          <span class="tool-chip">Logseq</span>
+          <span class="tool-chip">Roam Research</span>
+          <span class="tool-chip">Bear</span>
+          <span class="tool-chip">Todoist</span>
+          <span class="tool-chip">Apple Notes</span>
+          <span class="tool-chip">Capacitor</span>
+          <span class="tool-chip">Anytype</span>
+          <span class="tool-chip">+ more</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="what">
+    <div class="container">
+      <div class="what-grid">
+        <div class="reveal">
+          <div class="section-label">The Concept</div>
+          <h2 class="section-title">What is a<br><em>Brainer?</em></h2>
+          <p class="section-desc">
+            A Brainer is a trusted external system where you capture, organise, and retrieve everything that matters to you, so your biological brain can focus on creating, not remembering.
+          </p>
+          <div class="what-list">
+            <div class="what-item">
+              <div class="what-text">
+                <h3>Capture Everything</h3>
+                <p>Collect ideas, articles, quotes, and insights the moment they occur, before they vanish.</p>
+              </div>
+            </div>
+            <div class="what-item">
+              <div class="what-text">
+                <h3>Organise by Action</h3>
+                <p>Structure information around what you're doing, not by topic or source type.</p>
+              </div>
+            </div>
+            <div class="what-item">
+              <div class="what-text">
+                <h3>Connect &amp; Distil</h3>
+                <p>Find unexpected links between ideas. Highlight what matters across multiple reads.</p>
+              </div>
+            </div>
+            <div class="what-item">
+              <div class="what-text">
+                <h3>Express &amp; Create</h3>
+                <p>Turn stored knowledge into real outputs: writing, decisions, projects, art.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+  </section>
+
+  <section id="methods">
+    <div class="container">
+      <div class="methods-header reveal">
+        <div>
+          <div class="section-label">Methodologies</div>
+          <h2 class="section-title">Choose your<br><em>system</em></h2>
+        </div>
+        <p class="section-desc">Every framework below has proven itself in the wild. Pick one that fits how you already think, you can always evolve later.</p>
+      </div>
+      <div class="methods-grid">
+        <div class="method-card reveal" data-num="01">
+          <span class="method-tag">Most Popular</span>
+          <h3>PARA Method</h3>
+          <p>Organise everything into four categories: Projects, Areas, Resources, and Archives. Created by Tiago Forte, the original Brainer framework.</p>
+          <div class="method-steps">
+            <div class="method-step">Projects: Active things with a deadline</div>
+            <div class="method-step">Areas: Ongoing responsibilities</div>
+            <div class="method-step">Resources: Reference material by topic</div>
+            <div class="method-step">Archives: Inactive from the above</div>
+          </div>
+        </div>
+        <div class="method-card reveal" data-num="02">
+          <span class="method-tag">Networked Thinking</span>
+          <h3>Zettelkasten</h3>
+          <p>A card based system where every note is atomic (one idea), permanent, and connected by links. Developed by sociologist Niklas Luhmann.</p>
+          <div class="method-steps">
+            <div class="method-step">Fleeting notes: raw captures</div>
+            <div class="method-step">Literature notes: source summaries</div>
+            <div class="method-step">Permanent notes: your own thinking</div>
+            <div class="method-step">Link notes to build a knowledge graph</div>
+          </div>
+        </div>
+        <div class="method-card reveal" data-num="03">
+          <span class="method-tag">Task First</span>
+          <h3>GTD</h3>
+          <p>Getting Things Done by David Allen. Capture every commitment, clarify next actions, and review regularly. Best combined with a separate notes system.</p>
+          <div class="method-steps">
+            <div class="method-step">Capture: everything in an inbox</div>
+            <div class="method-step">Clarify: what is it? what's next?</div>
+            <div class="method-step">Organise: lists and calendars</div>
+            <div class="method-step">Review: weekly and daily</div>
+          </div>
+        </div>
+        <div class="method-card reveal" data-num="04">
+          <span class="method-tag">Minimal</span>
+          <h3>Johnny.Decimal</h3>
+          <p>A strict numbering system that limits categories to ten areas and ten divisions each. Forces clarity and prevents accumulation of untamed folders.</p>
+          <div class="method-steps">
+            <div class="method-step">10-19 Area, 11 Division</div>
+            <div class="method-step">Every item has a unique ID</div>
+            <div class="method-step">No nesting beyond two levels</div>
+            <div class="method-step">Works across all apps &amp; file systems</div>
+          </div>
+        </div>
+        <div class="method-card reveal" data-num="05">
+          <span class="method-tag">Visual</span>
+          <h3>Mind Mapping</h3>
+          <p>Start with a central concept and radiate outward. Great for brainstorming, planning, and understanding complex topics at a glance.</p>
+          <div class="method-steps">
+            <div class="method-step">Central idea at the core</div>
+            <div class="method-step">Main branches equal key themes</div>
+            <div class="method-step">Sub-branches provide details</div>
+            <div class="method-step">Use colour and icons for recall</div>
+          </div>
+        </div>
+        <div class="method-card reveal" data-num="06">
+          <span class="method-tag">Hybrid</span>
+          <h3>Your Own System</h3>
+          <p>Most experienced practitioners blend multiple methods. Start with PARA or Zettelkasten and adapt as you learn what actually works for your brain.</p>
+          <div class="method-steps">
+            <div class="method-step">Start with one system, master it</div>
+            <div class="method-step">Identify friction points after 90 days</div>
+            <div class="method-step">Borrow elements from others</div>
+            <div class="method-step">Document your own rules</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tools">
+    <div class="container">
+      <div class="tools-intro reveal">
+        <div>
+          <div class="section-label">Toolbox</div>
+          <h2 class="section-title">Pick your<br><em>tool</em></h2>
+        </div>
+        <p class="section-desc">The best tool is the one you'll actually use. Here's an honest look at the most popular options across notes, wikis, and task management.</p>
+      </div>
+      <div class="tools-filter reveal">
+        <button class="filter-btn active" data-filter="all">All Tools</button>
+        <button class="filter-btn" data-filter="notes">Note Taking</button>
+        <button class="filter-btn" data-filter="tasks">Task Managers</button>
+        <button class="filter-btn" data-filter="graph">Graph Based</button>
+        <button class="filter-btn" data-filter="free">Free / OSS</button>
+      </div>
+      <div class="tools-grid" id="toolsGrid">
+        <div class="tool-card reveal" data-cats="notes graph free">
+          <div class="tool-type">Note Taking · Graph</div>
+          <h3>Obsidian</h3>
+          <p>Local first Markdown editor with a powerful knowledge graph. The gold standard for serious note takers.</p>
+          <div class="tool-features">
+            <span class="tool-feature">Free for personal use</span>
+            <span class="tool-feature">Local Markdown files</span>
+            <span class="tool-feature">Plugins ecosystem</span>
+            <span class="tool-feature">Knowledge graph view</span>
+          </div>
+        </div>
+        <div class="tool-card reveal" data-cats="notes graph free">
+          <div class="tool-type">Note Taking · Graph · OSS</div>
+          <h3>Logseq</h3>
+          <p>Open source outliner with daily journals, bi directional links, and a beautiful graph view. 100% local.</p>
+          <div class="tool-features">
+            <span class="tool-feature">Fully open source</span>
+            <span class="tool-feature">Outliner first format</span>
+            <span class="tool-feature">Block references</span>
+            <span class="tool-feature">PDF annotation</span>
+          </div>
+        </div>
+        <div class="tool-card reveal" data-cats="notes">
+          <div class="tool-type">All in One Workspace</div>
+          <h3>Notion</h3>
+          <p>Flexible workspace combining notes, databases, wikis, and task management with rich media embeds.</p>
+          <div class="tool-features">
+            <span class="tool-feature">Free personal plan</span>
+            <span class="tool-feature">Database views</span>
+            <span class="tool-feature">Team collaboration</span>
+            <span class="tool-feature">Template gallery</span>
+          </div>
+        </div>
+        <div class="tool-card reveal" data-cats="notes graph">
+          <div class="tool-type">Networked Notes</div>
+          <h3>Roam Research</h3>
+          <p>The app that popularised bi directional linking and daily notes. Beloved by researchers and writers.</p>
+          <div class="tool-features">
+            <span class="tool-feature">Daily notes workflow</span>
+            <span class="tool-feature">Block transclusion</span>
+            <span class="tool-feature">Powerful queries</span>
+            <span class="tool-feature">Graph database</span>
+          </div>
+        </div>
+        <div class="tool-card reveal" data-cats="notes free">
+          <div class="tool-type">Writing Focused Notes</div>
+          <h3>Bear</h3>
+          <p>Beautiful Markdown notes app for Apple devices. Clean, fast, with powerful tag based organisation.</p>
+          <div class="tool-features">
+            <span class="tool-feature">Free basic tier</span>
+            <span class="tool-feature">Apple ecosystem</span>
+            <span class="tool-feature">Nested tag system</span>
+            <span class="tool-feature">Focus writing mode</span>
+          </div>
+        </div>
+        <div class="tool-card reveal" data-cats="notes free">
+          <div class="tool-type">Simple Notes</div>
+          <h3>Apple Notes</h3>
+          <p>Underrated powerhouse. Free, fast, syncs everywhere on Apple devices. Surprisingly capable for daily capture.</p>
+          <div class="tool-features">
+            <span class="tool-feature">Completely free</span>
+            <span class="tool-feature">Instant sync</span>
+            <span class="tool-feature">Scanned documents</span>
+            <span class="tool-feature">Smart folders</span>
+          </div>
+        </div>
+        <div class="tool-card reveal" data-cats="tasks free">
+          <div class="tool-type">Task Management</div>
+          <h3>Todoist</h3>
+          <p>Clean, cross platform task manager with natural language input, filters, and karma gamification.</p>
+          <div class="tool-features">
+            <span class="tool-feature">Free tier available</span>
+            <span class="tool-feature">Natural language input</span>
+            <span class="tool-feature">Priority levels</span>
+            <span class="tool-feature">Recurring tasks</span>
+          </div>
+        </div>
+        <div class="tool-card reveal" data-cats="tasks">
+          <div class="tool-type">Task Management · Apple</div>
+          <h3>Things 3</h3>
+          <p>Award winning GTD app for Apple. Minimal design, powerful under the hood. One time purchase.</p>
+          <div class="tool-features">
+            <span class="tool-feature">One time purchase</span>
+            <span class="tool-feature">GTD ready structure</span>
+            <span class="tool-feature">Apple Shortcuts</span>
+            <span class="tool-feature">Today / Upcoming views</span>
+          </div>
+        </div>
+        <div class="tool-card reveal" data-cats="notes free">
+          <div class="tool-type">Local First · OSS</div>
+          <h3>Anytype</h3>
+          <p>Open source, encrypted workspace that works offline. Objects, relations, and sets build your knowledge graph.</p>
+          <div class="tool-features">
+            <span class="tool-feature">Open source</span>
+            <span class="tool-feature">End to end encrypted</span>
+            <span class="tool-feature">Offline first</span>
+            <span class="tool-feature">Object relations</span>
+          </div>
+        </div>
+        <div class="tool-card reveal" data-cats="tasks free">
+          <div class="tool-type">Task + Notes Hybrid</div>
+          <h3>TickTick</h3>
+          <p>Tasks meet calendar meets notes. Habit tracker, Pomodoro timer, and beautiful calendar views built in.</p>
+          <div class="tool-features">
+            <span class="tool-feature">Free tier available</span>
+            <span class="tool-feature">Built in Pomodoro</span>
+            <span class="tool-feature">Habit tracking</span>
+            <span class="tool-feature">Calendar integration</span>
+          </div>
+        </div>
+        <div class="tool-card reveal" data-cats="notes free">
+          <div class="tool-type">Open Source Notes</div>
+          <h3>Joplin</h3>
+          <p>Free, open source note taking with end to end encryption. Sync via Dropbox, Nextcloud, or WebDAV.</p>
+          <div class="tool-features">
+            <span class="tool-feature">Fully open source</span>
+            <span class="tool-feature">E2E encrypted sync</span>
+            <span class="tool-feature">Web clipper</span>
+            <span class="tool-feature">Markdown support</span>
+          </div>
+        </div>
+        <div class="tool-card reveal" data-cats="notes graph free">
+          <div class="tool-type">Browser Based · Free</div>
+          <h3>Capacitor</h3>
+          <p>Free, privacy focused networked note taking app. Works in your browser, no account required to start.</p>
+          <div class="tool-features">
+            <span class="tool-feature">No account required</span>
+            <span class="tool-feature">Bi directional links</span>
+            <span class="tool-feature">Local storage option</span>
+            <span class="tool-feature">Graph view</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="docs">
+    <div class="container">
+      <div class="reveal">
+        <div class="section-label">Documentation</div>
+        <h2 class="section-title">Step by step<br><em>guides</em></h2>
+      </div>
+      <div class="docs-layout">
+        <nav class="docs-sidebar reveal">
+          <div class="docs-nav-group">
+            <h4>Getting Started</h4>
+            <a href="#" class="active" data-doc="intro">Introduction</a>
+            <a href="#" data-doc="mindset">The Right Mindset</a>
+            <a href="#" data-doc="capture">Setting Up Capture</a>
+          </div>
+          <div class="docs-nav-group">
+            <h4>PARA in Practice</h4>
+            <a href="#" data-doc="para-projects">Projects</a>
+            <a href="#" data-doc="para-areas">Areas</a>
+            <a href="#" data-doc="para-resources">Resources</a>
+            <a href="#" data-doc="para-archives">Archives</a>
+          </div>
+          <div class="docs-nav-group">
+            <h4>Zettelkasten</h4>
+            <a href="#" data-doc="zk-intro">Overview</a>
+            <a href="#" data-doc="zk-notes">Writing Notes</a>
+            <a href="#" data-doc="zk-links">Linking</a>
+          </div>
+          <div class="docs-nav-group">
+            <h4>Setup Guides</h4>
+            <a href="#" data-doc="setup-obsidian">Obsidian Setup</a>
+            <a href="#" data-doc="setup-logseq">Logseq Setup</a>
+            <a href="#" data-doc="setup-notion">Notion Setup</a>
+          </div>
+          <div class="docs-nav-group">
+            <h4>Workflows</h4>
+            <a href="#" data-doc="daily">Daily Review</a>
+            <a href="#" data-doc="weekly">Weekly Review</a>
+            <a href="#" data-doc="capture-flow">Capture Workflow</a>
+          </div>
+        </nav>
+        <div class="docs-content">
+          <div class="doc-panel active" id="doc-intro">
+            <h2>Introduction to the Brainer</h2>
+            <p>Welcome. This documentation will guide you from zero to a fully functioning personal knowledge management system, regardless of which app you choose to use.</p>
+            <p>A Brainer is not an app. It is a <em>practice</em>. The app is just where you store things. The real work is building the habits to capture, process, and use information consistently.</p>
+            <div class="doc-callout"><strong>Start here if you're new.</strong> Read through the Introduction, then the Mindset section, before picking a tool or methodology. Most people fail because they optimise the tool before establishing the habit.</div>
+            <h3>What You'll Build</h3>
+            <p>By following this guide you will have: a reliable inbox for capturing ideas, an organised system that you maintain in under 20 minutes per week, a growing knowledge graph connecting your notes, and the habit of turning notes into outputs.</p>
+            <h3>How to Use This Documentation</h3>
+            <ul>
+              <li>Use the sidebar to jump between sections</li>
+              <li>Start with the Getting Started section in order</li>
+              <li>Jump to your chosen tool's setup guide when ready</li>
+              <li>Return to Workflows once you've been using the system for a week</li>
+            </ul>
+          </div>
+          <div class="doc-panel" id="doc-mindset">
+            <h2>The Right Mindset</h2>
+            <p>Before picking an app or methodology, internalise these three principles. They will save you from the most common failure modes.</p>
+            <h3>1. Good Enough &gt; Perfect</h3>
+            <p>A note captured imperfectly is infinitely better than a perfect note that was never written. Your Brainer is a working tool, not a museum exhibit. Lower your standards for input quality, raise them for retrieval speed.</p>
+            <div class="doc-callout"><strong>The Curator's Perspective:</strong> You don't need to organise everything the moment it arrives. Capture first, organise later when you have the energy and context.</div>
+            <h3>2. Serve Your Future Self</h3>
+            <p>Every note you write is a message to your future self. When you write, ask: "What would my future self need to know to make use of this?" Add a sentence of context to every capture.</p>
+            <h3>3. Small Consistent Actions Win</h3>
+            <p>10 minutes of review every day beats a 4 hour reorganisation session every month. Set up a daily note habit before building the grand architecture.</p>
+            <div class="doc-code">
+              <span class="c-dim"># Daily note template (5 min)</span>
+              <span class="c-gold">## Today</span>
+              <span class="c-teal">Date:</span> {{date}}
+              <span class="c-teal">Top 3 priorities:</span>
+              - [ ]
+              - [ ]
+              - [ ]
+              <span class="c-gold">## Inbox</span>
+              <span class="c-dim">(drop everything here first)</span>
+              <span class="c-gold">## Reflection (end of day)</span>
+              - What did I learn today?
+              - What should I capture?
+            </div>
+          </div>
+          <div class="doc-panel" id="doc-capture">
+            <h2>Setting Up Your Capture System</h2>
+            <p>The inbox is the single most important part of your Brainer. Everything enters through one gate before being sorted.</p>
+            <h3>What Counts as Capture Worthy?</h3>
+            <ul>
+              <li>Ideas that come to you in the shower, on a walk, mid conversation</li>
+              <li>Articles and web pages you want to remember</li>
+              <li>Quotes and passages from books</li>
+              <li>Tasks and commitments made in meetings</li>
+              <li>Interesting statistics or facts you encounter</li>
+            </ul>
+            <h3>Your Capture Toolkit</h3>
+            <p>Use the minimum number of capture points possible. Ideally one on your phone, one on your computer, and a physical notebook as backup.</p>
+            <div class="doc-callout"><strong>Phone capture:</strong> Use your note app's widget or Siri/Google Assistant to create a new note in under 5 seconds. Friction is the enemy.</div>
+            <h3>Processing Your Inbox</h3>
+            <p>Schedule 10-15 minutes, 3-5 times per week to process your inbox. For each item, ask: delete it, reference it (file in PARA), or act on it (next action list).</p>
+            <div class="doc-code">
+              <span class="c-gold">For each inbox item:</span>
+              <span class="c-dim">→</span> Is this actionable? <span class="c-teal">YES</span> → Add to Projects/Tasks
+              <span class="c-dim">→</span> Is this actionable? <span class="c-teal">NO</span>  → Is it reference material?
+              <span class="c-teal">YES</span> → File in Resources/Areas
+              <span class="c-teal">NO</span>  → Delete it
+            </div>
+          </div>
+          <div class="doc-panel" id="doc-para-projects">
+            <h2>PARA: Projects</h2>
+            <p>A <strong>Project</strong> is any series of tasks linked to a goal with a deadline. Projects are the most active part of your system, you're working on them right now.</p>
+            <h3>Characteristics of a Project</h3>
+            <ul>
+              <li>Has a clear end state (definition of done)</li>
+              <li>Has a deadline or target completion date</li>
+              <li>Requires more than one action to complete</li>
+              <li>Is currently active, not someday/maybe</li>
+            </ul>
+            <h3>Project Folder Structure</h3>
+            <div class="doc-code">
+              <span class="c-gold">Projects/</span>
+              <span class="c-dim">│</span>
+              <span class="c-dim">├─</span> <span class="c-teal">Website Redesign/</span>
+              <span class="c-dim">│  ├─</span> Project Note.md <span class="c-dim">(goal, deadline, stakeholders)</span>
+              <span class="c-dim">│  ├─</span> Meeting Notes.md
+              <span class="c-dim">│  └─</span> Research/
+              <span class="c-dim">│</span>
+              <span class="c-dim">├─</span> <span class="c-teal">Move to New Apartment/</span>
+              <span class="c-dim">└─</span> <span class="c-teal">Launch Newsletter/</span>
+            </div>
+            <div class="doc-callout">Keep your projects list to a maximum of 15-20 active items. If you have more, promote some to Areas or put them on a Someday/Maybe list.</div>
+          </div>
+          <div class="doc-panel" id="doc-para-areas">
+            <h2>PARA: Areas</h2>
+            <p>An <strong>Area</strong> is a sphere of activity with a standard you want to maintain over time. Unlike Projects, Areas have no end date, they're ongoing.</p>
+            <h3>Common Personal Areas</h3>
+            <ul>
+              <li>Health &amp; Fitness</li>
+              <li>Finances</li>
+              <li>Family &amp; Relationships</li>
+              <li>Professional Development</li>
+              <li>Home &amp; Living</li>
+            </ul>
+            <h3>Common Professional Areas</h3>
+            <ul>
+              <li>Product Management</li>
+              <li>Team Leadership</li>
+              <li>Client Relationships</li>
+              <li>Specific departments or domains</li>
+            </ul>
+          </div>
+          <div class="doc-panel" id="doc-para-resources">
+            <h2>PARA: Resources</h2>
+            <p><strong>Resources</strong> are topics or interests that may be useful in the future, organised by theme, not by project or area. Think of this as your reference library.</p>
+            <h3>How to Organise Resources</h3>
+            <p>Use topics that interest you, not mimicking someone else's structure. Examples: Nutrition, Machine Learning, Typography, Philosophy, Woodworking.</p>
+            <div class="doc-callout">Resources should only contain things you genuinely find interesting or likely to be useful. Do not hoard. A lean Resources folder is more valuable than a bloated one.</div>
+          </div>
+          <div class="doc-panel" id="doc-para-archives">
+            <h2>PARA: Archives</h2>
+            <p>Archives contain inactive items from the other three categories. When a project is complete, move it here. Don't delete, archive.</p>
+            <p>The archive is your organisation's memory. It lets you look back at old projects, recover ideas, and see how your thinking has evolved.</p>
+            <div class="doc-callout">Archive aggressively. When in doubt whether something is active, archive it. You can always unarchive if it becomes relevant again.</div>
+          </div>
+          <div class="doc-panel" id="doc-zk-intro">
+            <h2>Zettelkasten: Overview</h2>
+            <p>The Zettelkasten (German for "slip box") was developed by sociologist Niklas Luhmann who used it to write over 70 books. His system was physical, index cards in wooden boxes. Today we use software.</p>
+            <h3>Core Principles</h3>
+            <ul>
+              <li><strong>Atomicity:</strong> One note = one idea. If a note covers two ideas, split it.</li>
+              <li><strong>Autonomy:</strong> Each note must be understandable on its own, without context.</li>
+              <li><strong>Links:</strong> Notes gain value through connections to other notes, not categories.</li>
+              <li><strong>Your own words:</strong> Never copy paste. Rewrite in your own words to test understanding.</li>
+            </ul>
+          </div>
+          <div class="doc-panel" id="doc-zk-notes">
+            <h2>Writing Zettelkasten Notes</h2>
+            <p>There are three types of notes in a Zettelkasten system.</p>
+            <h3>Fleeting Notes</h3>
+            <p>Quick captures during the day. These are temporary, process them within 24-48 hours or they lose context. Your inbox is filled with fleeting notes.</p>
+            <h3>Literature Notes</h3>
+            <p>Notes about a source (book, article, video). One note per source. Write in your own words. Include the reference. These help you process what you consumed.</p>
+            <h3>Permanent Notes</h3>
+            <p>Your actual knowledge. Each contains one idea, written clearly enough for a stranger to understand. These link to other permanent notes. They never expire.</p>
+            <div class="doc-code">
+              <span class="c-dim"># Permanent Note Template</span>
+              <span class="c-gold">---</span>
+              <span class="c-teal">id:</span> 202401151432
+              <span class="c-teal">title:</span> Constraints boost creativity
+              <span class="c-teal">tags:</span> [creativity, psychology, design]
+              <span class="c-teal">links:</span> [[202312041200]], [[202401100900]]
+              <span class="c-gold">---</span>
+              <span class="c-dim"># Your idea in one clear sentence here</span>
+              Body: expand the idea in 3-5 sentences
+              in your own words.
+              <span class="c-gold">## Sources</span>
+              - [[Literature Note: Thinkertoys]]
+              <span class="c-gold">## Related</span>
+              - [[Note ID: similar idea]]
+            </div>
+          </div>
+          <div class="doc-panel" id="doc-zk-links">
+            <h2>Linking in Zettelkasten</h2>
+            <p>Links are what makes a Zettelkasten a thinking tool rather than a filing system. The value compounds as connections grow.</p>
+            <h3>When to Create a Link</h3>
+            <ul>
+              <li>When two notes share a concept, even indirectly</li>
+              <li>When one note provides evidence for another</li>
+              <li>When a note contradicts or complicates another</li>
+              <li>When you notice an unexpected connection (these are gold)</li>
+            </ul>
+            <div class="doc-callout">Don't worry about creating too many links. The graph should feel dense. Isolated notes are wasted potential.</div>
+          </div>
+          <div class="doc-panel" id="doc-setup-obsidian">
+            <h2>Obsidian Setup Guide</h2>
+            <p>Obsidian is the most recommended tool for implementing both PARA and Zettelkasten. Here's a minimal starting configuration.</p>
+            <h3>Step 1: Create Your Vault</h3>
+            <p>Create a new vault. Name it something like "Knowledge Base" or your name. Place it in a folder synced by iCloud, Dropbox, or Obsidian Sync for backup.</p>
+            <h3>Step 2: PARA Folder Structure</h3>
+            <div class="doc-code">
+              <span class="c-teal">00 Inbox/</span>           <span class="c-dim">← everything lands here</span>
+              <span class="c-teal">01 Projects/</span>
+              <span class="c-teal">02 Areas/</span>
+              <span class="c-teal">03 Resources/</span>
+              <span class="c-teal">04 Archives/</span>
+              <span class="c-teal">05 Templates/</span>       <span class="c-dim">← optional</span>
+              <span class="c-teal">06 Daily Notes/</span>     <span class="c-dim">← optional</span>
+            </div>
+            <h3>Step 3: Essential Plugins</h3>
+            <ul>
+              <li><strong>Core: Daily Notes</strong> - enable for journaling habit</li>
+              <li><strong>Core: Templates</strong> - for consistent note structure</li>
+              <li><strong>Community: Dataview</strong> - query your notes like a database</li>
+              <li><strong>Community: Templater</strong> - powerful template scripting</li>
+              <li><strong>Community: Calendar</strong> - visual daily note navigation</li>
+            </ul>
+            <div class="doc-callout"><strong>Start with zero plugins.</strong> Use Obsidian for two weeks with only the core features. Add plugins to solve specific pain points, not to preemptively build the perfect system.</div>
+          </div>
+          <div class="doc-panel" id="doc-setup-logseq">
+            <h2>Logseq Setup Guide</h2>
+            <p>Logseq is an open source, free, privacy first outliner. It's excellent for Zettelkasten style thinking with its emphasis on bidirectional links and daily journals.</p>
+            <h3>Key Concepts</h3>
+            <ul>
+              <li><strong>Journals</strong> - daily notes are first class. Everything connects back to a date.</li>
+              <li><strong>Pages</strong> - your permanent notes and topic pages</li>
+              <li><strong>Blocks</strong> - every bullet is a block that can be referenced anywhere</li>
+              <li><strong>Graph</strong> - visual map of all connections</li>
+            </ul>
+            <h3>Recommended Workflow</h3>
+            <p>Start every day on the Journal page. Capture everything there using [[page links]] to create or reference topic pages. Process weekly by reviewing linked references on each page.</p>
+          </div>
+          <div class="doc-panel" id="doc-setup-notion">
+            <h2>Notion Setup Guide</h2>
+            <p>Notion is ideal if you prefer a visual, flexible workspace with databases. It's less suited for deep linking but excellent for project management and collaboration.</p>
+            <h3>Recommended Structure</h3>
+            <div class="doc-code">
+              <span class="c-gold">Home</span>           <span class="c-dim">← daily dashboard</span>
+              <span class="c-gold">Projects DB</span>   <span class="c-dim">← database with views</span>
+              <span class="c-gold">Knowledge Base</span> <span class="c-dim">← resources by topic</span>
+              <span class="c-gold">Journal</span>       <span class="c-dim">← daily notes</span>
+              <span class="c-gold">Inbox</span>         <span class="c-dim">← quick capture</span>
+              <span class="c-gold">Archive</span>       <span class="c-dim">← completed projects</span>
+            </div>
+            <h3>Database Setup for Projects</h3>
+            <p>Create a Projects database with properties: Status (Not Started / In Progress / Done), Due Date, Area (relation to Areas DB), and Priority. Use Board view for Kanban, Table for overview, and Calendar for deadline tracking.</p>
+          </div>
+          <div class="doc-panel" id="doc-daily">
+            <h2>Daily Review Workflow</h2>
+            <p>The daily review takes 5-15 minutes. Do it at the same time every day, morning for planning, evening for reflection.</p>
+            <h3>Morning (5 min)</h3>
+            <ul>
+              <li>Open your inbox, is anything urgent?</li>
+              <li>Review today's calendar and tasks</li>
+              <li>Pick your top 3 priorities for the day</li>
+              <li>Open your current project notes</li>
+            </ul>
+            <h3>Evening (10 min)</h3>
+            <ul>
+              <li>Process your inbox (capture from the day)</li>
+              <li>Update project notes with progress</li>
+              <li>Write one sentence: what did I learn today?</li>
+              <li>Set tomorrow's top task</li>
+            </ul>
+          </div>
+          <div class="doc-panel" id="doc-weekly">
+            <h2>Weekly Review Workflow</h2>
+            <p>The weekly review is the heartbeat of your Brainer. Block 30-60 minutes every week, same day, same time.</p>
+            <h3>The Weekly Review Checklist</h3>
+            <div class="doc-code">
+              <span class="c-gold">## Weekly Review</span>
+              <span class="c-teal">CLEAR</span>
+              - [ ] Process inbox to zero
+              - [ ] Review calendar (past week + next 2 weeks)
+              - [ ] Clear desktop &amp; downloads
+              <span class="c-teal">REVIEW</span>
+              - [ ] Review active Projects list, anything stuck?
+              - [ ] Review Areas, any standards slipping?
+              - [ ] Review Someday/Maybe list
+              <span class="c-teal">PLAN</span>
+              - [ ] Identify this week's 3 key outcomes
+              - [ ] Assign tasks to days
+              - [ ] Schedule any new projects
+              <span class="c-teal">REFLECT</span>
+              - [ ] What went well last week?
+              - [ ] What should I do differently?
+            </div>
+          </div>
+          <div class="doc-panel" id="doc-capture-flow">
+            <h2>Capture Workflow</h2>
+            <p>Build capture into every context so ideas never escape. Your capture system should be faster than your next thought.</p>
+            <h3>Reading Articles</h3>
+            <p>Use a read later app (Readwise, Instapaper, Pocket). Highlight as you read. Export highlights to your notes weekly. Summarise in your own words.</p>
+            <h3>Reading Books</h3>
+            <p>Highlight physically or with a Kindle. Create a Literature Note after each chapter or at the end. Don't try to capture everything, curate your 3 best insights.</p>
+            <h3>Podcasts &amp; Videos</h3>
+            <p>Create a dedicated note while listening. Use timestamps. Summarise in 3 bullet points immediately after.</p>
+            <div class="doc-callout"><strong>Mobile capture tip:</strong> Set a home screen widget or shortcut to create a new note with a single tap. The capture action must take less than 3 seconds.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="templates">
+    <div class="container">
+      <div class="templates-intro reveal">
+        <div class="section-label">Free Downloads</div>
+        <h2 class="section-title">Ready made<br><em>Templates</em></h2>
+        <p class="section-desc" style="margin-top:0.9rem">Copy paste these into your note app of choice. No sign up required. All templates are in plain Markdown.</p>
+      </div>
+      <div class="templates-grid">
+        <div class="template-card reveal">
+          <div class="template-preview">
+            <div class="template-preview-inner">
+              <span class="tph">## Daily Note</span><br>
+              Date: 2024-01-15<br>
+              <span class="tpt">### Top 3</span><br>
+              - [ ] Priority one<br>
+              - [ ] Priority two<br>
+              <span class="tph">### Inbox</span><br>
+              <span class="tph">### Reflect</span>
+            </div>
+          </div>
+          <div class="template-body">
+            <h3>Daily Note Template</h3>
+            <p>A clean daily note with priorities, inbox, and end of day reflection. Works in Obsidian, Logseq, and Notion.</p>
+            <button class="template-download" onclick="downloadTemplate('daily')">Download Markdown</button>
+          </div>
+        </div>
+        <div class="template-card reveal">
+          <div class="template-preview">
+            <div class="template-preview-inner">
+              <span class="tph">## Project Note</span><br>
+              Status: Active<br>
+              Due: 2024-02-01<br>
+              <span class="tpt">### Goal</span><br>
+              <span class="tpt">### Next Actions</span><br>
+              - [ ] First step<br>
+              <span class="tph">### Notes</span>
+            </div>
+          </div>
+          <div class="template-body">
+            <h3>Project Template</h3>
+            <p>Track goals, next actions, stakeholders, and notes for any active project in PARA.</p>
+            <button class="template-download" onclick="downloadTemplate('project')">Download Markdown</button>
+          </div>
+        </div>
+        <div class="template-card reveal">
+          <div class="template-preview">
+            <div class="template-preview-inner">
+              <span class="tph">## Literature Note</span><br>
+              Author: Name<br>
+              Type: Book<br>
+              <span class="tpt">### Key Ideas</span><br>
+              1. Idea one<br>
+              2. Idea two<br>
+              <span class="tph">### My Take</span>
+            </div>
+          </div>
+          <div class="template-body">
+            <h3>Literature Note Template</h3>
+            <p>For books, articles, podcasts, and videos. Summarise in your own words. Link to permanent notes.</p>
+            <button class="template-download" onclick="downloadTemplate('literature')">Download Markdown</button>
+          </div>
+        </div>
+        <div class="template-card reveal">
+          <div class="template-preview">
+            <div class="template-preview-inner">
+              <span class="tph">## Weekly Review</span><br>
+              Week: 2024-W03<br>
+              <span class="tpt">### Clear</span><br>
+              - [ ] Inbox to zero<br>
+              <span class="tpt">### Plan</span><br>
+              - 3 outcomes:<br>
+              <span class="tph">### Reflect</span>
+            </div>
+          </div>
+          <div class="template-body">
+            <h3>Weekly Review Template</h3>
+            <p>A complete weekly review template covering inbox processing, project review, and planning.</p>
+            <button class="template-download" onclick="downloadTemplate('weekly')">Download Markdown</button>
+          </div>
+        </div>
+        <div class="template-card reveal">
+          <div class="template-preview">
+            <div class="template-preview-inner">
+              <span class="tph">## Permanent Note</span><br>
+              id: 202401151200<br>
+              tags: [topic]<br>
+              links: [[...]]<br>
+              <span class="tpt">---</span><br>
+              One clear idea...<br>
+              <span class="tph">## Sources</span>
+            </div>
+          </div>
+          <div class="template-body">
+            <h3>Zettelkasten Note Template</h3>
+            <p>For permanent notes in a Zettelkasten system. Atomic, autonomous, and ready to link.</p>
+            <button class="template-download" onclick="downloadTemplate('zettel')">Download Markdown</button>
+          </div>
+        </div>
+        <div class="template-card reveal">
+          <div class="template-preview">
+            <div class="template-preview-inner">
+              <span class="tph">## Area Note</span><br>
+              Area: Health<br>
+              Standard: ...<br>
+              <span class="tpt">### Current Projects</span><br>
+              - [[Run 5K]]<br>
+              <span class="tpt">### Resources</span><br>
+              <span class="tph">### Log</span>
+            </div>
+          </div>
+          <div class="template-body">
+            <h3>Area Dashboard Template</h3>
+            <p>A hub note for each Area of responsibility. Links to active projects, relevant resources, and a log.</p>
+            <button class="template-download" onclick="downloadTemplate('area')">Download Markdown</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="principles">
+    <div class="container">
+      <div class="reveal">
+        <div class="section-label">Design Principles</div>
+        <h2 class="section-title">This project is<br><em>built on these</em></h2>
+      </div>
+      <div class="principles-list">
+        <div class="principle reveal">
+          <div class="principle-num">01</div>
+          <h3>No vendor lock in</h3>
+          <p>Everything here uses plain text and Markdown. Your notes should be readable in 50 years without the app that created them.</p>
+        </div>
+        <div class="principle reveal">
+          <div class="principle-num">02</div>
+          <h3>Serve any tool</h3>
+          <p>We don't advocate for one app. The principles and templates here work in any text editor, notes app, or wiki you prefer.</p>
+        </div>
+        <div class="principle reveal">
+          <div class="principle-num">03</div>
+          <h3>Free forever</h3>
+          <p>Building a Brainer shouldn't cost money. Every resource, template, and guide here is and will always be free.</p>
+        </div>
+        <div class="principle reveal">
+          <div class="principle-num">04</div>
+          <h3>Openly built</h3>
+          <p>The source code and content of this site are open source. Submit a pull request to improve a guide, add a template, or fix a typo.</p>
+        </div>
+        <div class="principle reveal">
+          <div class="principle-num">05</div>
+          <h3>Privacy first</h3>
+          <p>No accounts. No tracking. No analytics. No API calls. This is a static website, your data stays on your device.</p>
+        </div>
+        <div class="principle reveal">
+          <div class="principle-num">06</div>
+          <h3>Start small, grow deep</h3>
+          <p>We teach the minimum viable system. Complexity is earned through use, not designed upfront. Start with three folders.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="container">
+      <div class="faq-layout">
+        <div class="reveal">
+          <div class="section-label">Questions</div>
+          <h2 class="section-title">Frequently<br><em>asked</em></h2>
+        </div>
+        <div class="faq-list reveal">
+          <div class="faq-item">
+            <button class="faq-q">Which app should I start with? <span class="faq-icon">+</span></button>
+            <div class="faq-a"><div class="faq-a-inner">If you already use an app, start there. Don't let tool selection become procrastination. If you're starting fresh and own Apple devices, Obsidian (free, powerful, local). If you prefer cloud and databases, Notion. If you want open source, Logseq.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">PARA or Zettelkasten, which is better? <span class="faq-icon">+</span></button>
+            <div class="faq-a"><div class="faq-a-inner">They solve different problems. PARA organises by action and project. Zettelkasten builds a knowledge graph over time. Many people combine them: PARA for project management, Zettelkasten for ideas and learning. Start with PARA since it's simpler.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">How much time does maintaining this take? <span class="faq-icon">+</span></button>
+            <div class="faq-a"><div class="faq-a-inner">With the daily and weekly review habits: 5-10 minutes daily, 30-45 minutes weekly. Most of this time doubles as planning and reflection that you'd need to do anyway, it's not extra overhead.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">What if I already have thousands of messy notes? <span class="faq-icon">+</span></button>
+            <div class="faq-a"><div class="faq-a-inner">Don't organise the old notes. Archive everything into a folder called "Archive Pre PARA" and start fresh from today. You'll rediscover old notes when they become relevant through search. Don't let the past block the future.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">I keep starting and abandoning my system, help? <span class="faq-icon">+</span></button>
+            <div class="faq-a"><div class="faq-a-inner">The most common reason: you optimised the tool, not the habit. Commit to one capture action for two weeks, nothing else. Just write in an inbox every day. Build the habit first, then add structure. Also: your system should serve real projects you're working on, not be an end in itself.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">Is this the same as "Building a Brainer" by Tiago Forte? <span class="faq-icon">+</span></button>
+            <div class="faq-a"><div class="faq-a-inner">This site is inspired by Forte's work and other PKM thinkers, but it's an independent open source project. We draw on PARA, Zettelkasten, GTD, and other methodologies to give you a comprehensive, tool agnostic guide, for free.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">Can I contribute to this project? <span class="faq-icon">+</span></button>
+            <div class="faq-a"><div class="faq-a-inner">Yes! This is open source. You can contribute guides, templates, tool reviews, or translations via the GitHub repository. Every pull request is welcome, from fixing a typo to writing an entire new guide.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cta">
+    <div class="cta-inner reveal">
+      <h2>Your Brainer<br>starts <em>today</em></h2>
+      <p>You don't need the perfect system. You need one note, captured now, with enough context that future you can use it. Start there.</p>
+      <div class="cta-actions">
+        <a href="#docs" class="btn-primary">Read the Guide</a>
+        <a href="#templates" class="btn-ghost">Get Free Templates</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <h3>Brainer</h3>
+        <p>A free, open source guide to building your personal knowledge management system with any tool, any method.</p>
+        <span class="oss">Open Source · MIT License</span>
+      </div>
+      <div class="footer-col">
+        <h4>Learn</h4>
+        <a href="#what">What is a Brainer</a>
+        <a href="#methods">PARA Method</a>
+        <a href="#methods">Zettelkasten</a>
+        <a href="#methods">GTD</a>
+        <a href="#docs">Full Documentation</a>
+      </div>
+      <div class="footer-col">
+        <h4>Tools</h4>
+        <a href="#tools">Obsidian</a>
+        <a href="#tools">Logseq</a>
+        <a href="#tools">Notion</a>
+        <a href="#tools">Bear</a>
+        <a href="#tools">All Tools</a>
+      </div>
+      <div class="footer-col">
+        <h4>Project</h4>
+        <a href="https://github.com/44tl/Brainer" target="_blank">GitHub</a>
+        <a href="#templates">Free Templates</a>
+        <a href="#faq">FAQ</a>
+        <a href="#principles">Principles</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 Brainer Project. Open Source, Free Forever.</span>
+    </div>
+  </footer>
+
+  <script>
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 20);
+    }, { passive: true });
+
+    const hamBtn = document.getElementById('hamBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    hamBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('open');
+    });
+    function closeMenu() { mobileMenu.classList.remove('open'); }
+
+    const reveals = document.querySelectorAll('.reveal');
+    const ro = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          const siblings = [...e.target.parentElement.querySelectorAll('.reveal:not(.visible)')];
+          const idx = siblings.indexOf(e.target);
+          setTimeout(() => e.target.classList.add('visible'), idx * 80);
+          ro.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    reveals.forEach(el => ro.observe(el));
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        document.querySelectorAll('.tool-card').forEach(card => {
+          const cats = card.dataset.cats || '';
+          card.classList.toggle('hidden', filter !== 'all' && !cats.includes(filter));
+        });
+      });
+    });
+
+    document.querySelectorAll('[data-doc]').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        const id = link.dataset.doc;
+        document.querySelectorAll('[data-doc]').forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+        document.querySelectorAll('.doc-panel').forEach(p => p.classList.remove('active'));
+        const panel = document.getElementById('doc-' + id);
+        if (panel) panel.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.faq-q').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        const wasOpen = item.classList.contains('open');
+        document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+        if (!wasOpen) item.classList.add('open');
+      });
+    });
+
+    const templates = {
+      daily: `# Daily Note - {{date}}\n\n---\n\n## Top 3 Priorities\n- [ ] \n- [ ] \n\n## Inbox\n> Drop everything here. Process later.\n\n## Schedule\n\n## Active Projects\n\n---\n\n## Evening Reflection\n- What did I accomplish today?\n- What did I learn?\n- What should I capture as a permanent note?\n- Tomorrow's #1 priority:\n`,
+      project: `# Project: {{Project Name}}\n\n---\n\n**Status:** Active  \n**Due Date:** {{YYYY-MM-DD}}  \n**Area:** [[Area Name]]  \n**Priority:** High / Medium / Low\n\n---\n\n## Goal\n\n## Next Actions\n- [ ] \n- [ ] \n- [ ] \n\n## Notes & Ideas\n\n## References & Resources\n- [[Related Note]]\n\n## Stakeholders\n\n## Log\n- {{date}} - \n\n---\n\n*Archived:* [[04 Archives/{{Project Name}}]]\n`,
+      literature: `# Literature Note: {{Title}}\n\n---\n\n**Author:** \n**Type:** Book / Article / Podcast / Video  \n**Source:** \n**Date Read:** {{YYYY-MM-DD}}  \n**Rating:** \n\n---\n\n## Key Ideas\n*(In your own words)*\n\n1. \n2. \n3. \n\n## Notable Quotes\n> "..." \n\n## My Take\n\n## Permanent Notes Created\n- [[Permanent Note Title]]\n\n## Tags\n#topic1 #topic2\n`,
+      weekly: `# Weekly Review - Week {{WXX}}, {{YYYY}}\n\n---\n\n**Date:** {{YYYY-MM-DD}}  \n**Last week's theme:**\n\n---\n\n## CLEAR\n\n- [ ] Process inbox to zero\n- [ ] Review and clear email inbox\n- [ ] Review last week's calendar\n- [ ] Clear physical desk\n- [ ] Clear Downloads folder\n\n---\n\n## REVIEW\n\n**Projects**\n- [ ] Review all active projects\n\n**Areas**\n- [ ] Health\n- [ ] Finances\n- [ ] Relationships\n\n**Someday/Maybe**\n\n---\n\n## PLAN\n\n**This week's 3 key outcomes:**\n1. \n2. \n3. \n\n**Big blocks to schedule:**\n- \n\n---\n\n## REFLECT\n\nWhat went well last week?\n\nWhat should I do differently?\n\nGratitude:\n`,
+      zettel: `---\nid: {{YYYYMMDDHHII}}\ntitle: \ntags: []\nlinks: []\ncreated: {{YYYY-MM-DD}}\n---\n\n# {{Title - One Clear Idea}}\n\n{{Your idea in 3-6 sentences, in your own words.}}\n\n---\n\n## Sources\n- [[Literature Note: ...]]\n\n## Related Notes\n- [[Note ID - related idea]]\n- [[Note ID - contrasting idea]]\n\n## Open Questions\n- \n`,
+      area: `# Area: {{Area Name}}\n\n---\n\n**Standard to maintain:**  \n\n---\n\n## Active Projects\n- [[Project Name]]\n\n## Current Tasks / Habits\n- [ ] Regular habit or recurring task\n\n## Key Resources\n- [[Resource Note]]\n- [[Book or Article]]\n\n## Log\n\n- {{date}} - \n\n---\n\n*Part of: [[02 Areas]]*\n`
+    };
+
+    function downloadTemplate(key) {
+      const content = templates[key];
+      if (!content) return;
+      const names = {
+        daily: 'daily-note-template',
+        project: 'project-template',
+        literature: 'literature-note-template',
+        weekly: 'weekly-review-template',
+        zettel: 'zettelkasten-note-template',
+        area: 'area-dashboard-template'
+      };
+      const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = (names[key] || key) + '.md';
+      document.body.appendChild(a); a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
